@@ -47,6 +47,10 @@ header .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:
 nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
 nav a{color:#f6ead8;text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;font-weight:500;font-size:15px}
 nav a:hover,nav a:focus-visible{background:#ffffff1f}
+nav a.on{background:var(--pine);color:#2b1d14}
+/* screens: each top-level section is its own full page, only one shown at a time */
+.screen{display:none}
+.screen.active{display:block}
 /* hero */
 .hero{background:var(--walnut);color:#f6ead8}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -165,7 +169,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   </nav>
 </div></header>
 
-<section class="hero band" id="top"><div class="wrap">
+<section class="hero band screen" id="top"><div class="wrap">
   <div>
     <h1>Export pallets and crates sized by engineering, not habit</h1>
     <p>Shipping an electrical panel or a machine? Give us its size and weight. We work out the pallet, the runners it really needs, the full crate and a cost for every piece of timber and plywood, in seconds.</p>
@@ -178,7 +182,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   <svg id="heroSvg" viewBox="0 0 560 440" role="img" aria-label="Drawing of a wooden packing crate on a pallet with runners"></svg>
 </div></section>
 
-<section class="calc band" id="calculator"><div class="wrap">
+<section class="calc band screen" id="calculator"><div class="wrap">
   <h2>Pallet and crate calculator</h2>
   <p>Enter the panel or machine you are shipping. Every result below updates as you type. The figures start on the worked example from our costing sheet: a 1200 × 800 × 600 mm panel weighing 2,500 kg. The sheet priced it at ₹4,465 with one ply panel for each pair of sides; boarding all four sides, as here, brings it to ₹4,911.</p>
   <div class="cgrid">
@@ -283,7 +287,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   </div>
 </div></section>
 
-<section class="band" id="bulk"><div class="wrap">
+<section class="band screen" id="bulk"><div class="wrap">
   <h2>Price many panels at once</h2>
   <p>Upload an Excel or CSV file with one panel per row: name, width, depth and height in mm, load in kg, and quantity. Each panel is priced with the packing, wood, treatment and rates set in the calculator above.</p>
   <div class="drop">
@@ -299,13 +303,13 @@ input[aria-invalid=true]{border-color:var(--bad)}
   <div id="bulkOut"></div>
 </div></section>
 
-<section class="band" id="saved" style="background:var(--panel)"><div class="wrap">
+<section class="band screen" id="saved" style="background:var(--panel)"><div class="wrap">
   <h2>Saved jobs</h2>
   <p id="savedWhere">Save a job from the calculator to compare it with others, open it again or order it again.</p>
   <div id="savedList"><div class="empty">No saved jobs yet. Name a job in the calculator and press Save this job.</div></div>
 </div></section>
 
-<section class="band" id="results"><div class="wrap">
+<section class="band screen" id="results"><div class="wrap">
   <h2>What the calculation did on 25 real jobs</h2>
   <p>Before building this site we ran the programme on 25 jobs our workshop had already packed, and compared its pallet, plank and runner sizes and runner counts with what was actually used.</p>
   <div class="split">
@@ -325,7 +329,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   </div>
 </div></section>
 
-<section class="green band" id="green"><div class="wrap">
+<section class="green band screen" id="green"><div class="wrap">
   <h2>Less wood in every crate</h2>
   <p id="greenLead">Wood saved against your usual crate, for the panel in the calculator. Exporters can quote these figures in their sustainability reports.</p>
   <div class="gfig" id="gfig"></div>
@@ -333,7 +337,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   <p class="note" style="color:#cfe1d2" id="greenNote">Volumes are solid timber with wastage included. 1 CFT is 0.0283 cubic metres. Change the usual crate and crates a month in the savings box of the calculator.</p>
 </div></section>
 
-<section class="band" id="who" style="background:var(--panel)"><div class="wrap">
+<section class="band screen" id="who" style="background:var(--panel)"><div class="wrap">
   <h2>Who it is for</h2>
   <div class="steps" style="margin-top:8px">
     <div class="card"><h3>Electrical panel makers</h3><p>Control panels, switchgear and distribution boards leave the factory on a pallet sized to the panel and its weight, with a cost you can quote the same day.</p></div>
@@ -342,7 +346,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   </div>
 </div></section>
 
-<section class="how band" id="how"><div class="wrap">
+<section class="how band screen" id="how"><div class="wrap">
   <h2>How it works</h2>
   <p>The same steps a careful packer follows, done the same way every time.</p>
   <div class="steps">
@@ -354,7 +358,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   </div>
 </div></section>
 
-<section class="band" id="contact"><div class="wrap split">
+<section class="band screen" id="contact"><div class="wrap split">
   <div>
     <h2>Ask for a quote</h2>
     <p>Tell us what you are shipping. Your latest calculator figures are added to the enquiry for you.</p>
@@ -384,7 +388,7 @@ input[aria-invalid=true]{border-color:var(--bad)}
   </form>
 </div></section>
 
-<section class="band" id="rates" hidden><div class="wrap">
+<section class="band screen" id="rates"><div class="wrap">
   <div class="card owner" style="background:var(--panel)">
     <h2>Rates and contact</h2>
     <p>You see this panel because you signed in with the owner password. Rates you save here apply in this browser straight away. To make them the starting rates for every visitor, download the rates file and publish it with the site.</p>

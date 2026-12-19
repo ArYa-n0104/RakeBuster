@@ -10,6 +10,24 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const BRAND = "RakeBuster";
 const cuse = n => (window.claude && window.claude.use) ? window.claude.use(n) : Promise.resolve(null);
 
+// ---------- screen navigation: each top-level section is its own full screen; only one shows at a time ----------
+const SCREENS = ["top", "calculator", "bulk", "saved", "results", "green", "who", "how", "contact", "rates"];
+let ratesUnlocked = false;
+function applyScreen() {
+  let id = (location.hash || "#top").slice(1);
+  if (!SCREENS.includes(id) || (id === "rates" && !ratesUnlocked)) id = "top";
+  for (const s of SCREENS) { const el = $(s); if (el) el.classList.toggle("active", s === id); }
+  document.querySelectorAll("nav a[href^='#']").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#']"); if (!a) return;
+  const id = a.getAttribute("href").slice(1); if (!SCREENS.includes(id)) return;
+  e.preventDefault();
+  if (location.hash === "#" + id) applyScreen(); else location.hash = id;
+});
+addEventListener("hashchange", applyScreen);
+
 // ---------- 3D view ----------
 // A scene is a list of boxes {x,y,z,dx,dy,dz,c:[top,side1,side2],face} in inches. Painter's order by depth.
 function scene(L, W, Hc, runners, full) {
@@ -482,7 +500,7 @@ cuse("db").then(async db => {
   const user = await cuse("user");
   const owner = user ? await user.isOwner() : false;
   if (!owner) return;
-  $("rates").hidden = false; $("ratesLink").hidden = false;
+  ratesUnlocked = true; $("ratesLink").hidden = false; applyScreen();
   fillRatesForm();
   $("ratesForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -596,6 +614,7 @@ const ex = calc({ width: 1200, depth: 800, height: 600, load: 2500 });
 draw3d($("heroSvg"), scene(ex.PL, ex.PW, ex.G, ex.runners, true), 35, { ink: "#f6ead8", lt: "56 in", wt: "40 in", ht: "30.6 in" });
 updateUnitUI();
 render();
+applyScreen();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", draw);
 new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }
