@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RakeBuster pallet and crate calculator</title>
+<meta name="description" content="Size an export pallet or packing crate by engineering, not habit. Enter a panel's width, depth, height and load for the pallet size, runner count, bill of materials and total cost in rupees.">
 <meta name="claude:search" content="A sales website for a wooden export pallet and packing crate design service for electrical panels and machines, built around a working calculator with a turnable 3D crate view, a savings comparison, saved jobs, pricing for a whole list of panels from a spreadsheet, a WhatsApp enquiry button and a downloadable quote PDF. Enter a panel's width, depth, height and load to get the pallet size, plank and runner sizes, a runner deflection check, the crate bill of materials, timber and plywood quantities and the total cost in rupees. It looks like a timber yard brochure with an isometric crate drawing, plus a record of 25 past jobs and an enquiry form.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://rakebuster.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rakebuster.vercel.app/">
+<meta property="og:site_name" content="RakeBuster">
+<meta property="og:title" content="RakeBuster — pallet and crate calculator">
+<meta property="og:description" content="Size an export pallet or packing crate by engineering, not habit. Pallet size, runner count, bill of materials and cost in seconds.">
+<meta property="og:image" content="https://rakebuster.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RakeBuster — pallet and crate calculator">
+<meta name="twitter:description" content="Size an export pallet or packing crate by engineering, not habit.">
+<meta name="twitter:image" content="https://rakebuster.vercel.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -137,6 +150,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 .drop input[type=file]{border:0;padding:8px 0}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px}
 .bad{color:var(--bad)}
+input[aria-invalid=true]{border-color:var(--bad)}
 .wa{background:#1f8a4c;color:#fff}
 .owner{border:2px solid var(--blue)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}}
@@ -169,14 +183,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <p>Enter the panel or machine you are shipping. Every result below updates as you type. The figures start on the worked example from our costing sheet: a 1200 × 800 × 600 mm panel weighing 2,500 kg. The sheet priced it at ₹4,465 with one ply panel for each pair of sides; boarding all four sides, as here, brings it to ₹4,911.</p>
   <div class="cgrid">
     <form class="inputs" id="f" autocomplete="off">
+      <label>Units for width, depth and height
+        <select id="dimUnit"><option value="mm">Millimetres (mm)</option><option value="in">Inches (in)</option></select>
+      </label>
       <div class="two">
-        <label>Panel width (mm)<input id="width" type="number" inputmode="numeric" min="100" max="5000" step="1" value="1200"></label>
-        <label>Panel depth (mm)<input id="depth" type="number" inputmode="numeric" min="100" max="5000" step="1" value="800"></label>
+        <label>Panel width (<span class="u" data-f="width">mm</span>)<input id="width" type="number" inputmode="decimal" min="100" max="5000" step="1" value="1200"></label>
+        <label>Panel depth (<span class="u" data-f="depth">mm</span>)<input id="depth" type="number" inputmode="decimal" min="100" max="5000" step="1" value="800"></label>
       </div>
       <div class="two">
-        <label>Panel height (mm)<input id="height" type="number" inputmode="numeric" min="50" max="5000" step="1" value="600"></label>
+        <label>Panel height (<span class="u" data-f="height">mm</span>)<input id="height" type="number" inputmode="decimal" min="50" max="5000" step="1" value="600"></label>
         <label>Load (kg)<input id="load" type="number" inputmode="numeric" min="1" max="50000" step="1" value="2500"></label>
       </div>
+      <p class="note bad" id="inputNote" aria-live="polite" hidden></p>
       <label>Packing
         <select id="packing"><option value="full">Full packing (pallet and crate)</option><option value="pallet">Pallet only</option></select>
       </label>
@@ -249,6 +267,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
           <label>Crates a month<input id="perMonth" type="number" min="1" step="1" value="20"></label>
         </div>
         <div class="designs" id="designs"></div>
+        <h3 style="margin-top:14px">Cost per crate, side by side</h3>
+        <div class="bars" id="costBars"></div>
         <p id="saveLine" style="margin:0"></p>
       </div>
       <div class="card">

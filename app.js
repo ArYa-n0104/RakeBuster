@@ -93,19 +93,54 @@ const DEF = { width: 1200, depth: 800, height: 600, load: 2500, packing: "full",
 let last = null, angle = 35, usualTouched = false, ratesTouched = false;
 // shared settings the owner keeps in the rates panel (db doc config/rates)
 const CFG = { nutRate: 5, boltRate: 3, washerRate: 2, whatsapp: "", phone: "", email: "", address: "" };
+const FIELD_LABEL = { width: "Panel width", depth: "Panel depth", height: "Panel height", load: "Load" };
+// ---------- dimension units: width/depth/height are shown in mm or inches; calc.js always works in mm ----------
+const DIM_FIELDS = ["width", "depth", "height"];
+const DIM_RANGE = { width: [100, 5000], depth: [100, 5000], height: [50, 5000] };
+let unit = "mm";
+const round2 = n => Math.round(n * 100) / 100;
+const toMm = n => unit === "in" ? n * 25.4 : n;
+function updateUnitUI() {
+  document.querySelectorAll("[data-f]").forEach(s => s.textContent = unit);
+  for (const id of DIM_FIELDS) {
+    const el = $(id), [mn, mx] = DIM_RANGE[id];
+    if (unit === "mm") { el.min = mn; el.max = mx; el.step = "1"; }
+    else { el.min = round2(mn / 25.4); el.max = round2(mx / 25.4); el.step = "0.1"; }
+  }
+}
+$("dimUnit").addEventListener("change", e => {
+  const next = e.target.value;
+  for (const id of DIM_FIELDS) {
+    const el = $(id), x = parseFloat(el.value);
+    if (!isFinite(x)) continue;
+    const mm = unit === "mm" ? x : x * 25.4;
+    el.value = next === "mm" ? Math.round(mm) : round2(mm / 25.4);
+  }
+  unit = next; updateUnitUI(); render();
+});
 function read() {
   const v = {}; for (const i of ids) v[i] = $(i).value;
-  const num = (k, d) => { const x = parseFloat(v[k]); return isFinite(x) && x > 0 ? x : d; };
+  const bad = [];
+  const num = (k, d) => { const x = parseFloat(v[k]); const ok = isFinite(x) && x > 0; if (!ok) { bad.push(k); return d; } return DIM_FIELDS.includes(k) ? toMm(x) : x; };
   const nn = k => Math.max(0, parseFloat(v[k]) || 0);
-  return { width: num("width", 1200), depth: num("depth", 800), height: num("height", 600), load: num("load", 2500),
+  const out = { width: num("width", 1200), depth: num("depth", 800), height: num("height", 600), load: num("load", 2500),
     packing: v.packing, wood: v.wood, heat: v.heat, type: v.type, woodRate: nn("woodRate"), wastage: nn("wastage") / 100,
     ply6Rate: nn("ply6Rate"), ply8Rate: nn("ply8Rate"), htRate: nn("htRate"), allow: parseFloat(v.allow) || 2, mode: v.mode, plyBoth: $("plyBoth").checked,
     nutRate: CFG.nutRate, boltRate: CFG.boltRate, washerRate: CFG.washerRate };
+  for (const k of ["width", "depth", "height", "load"]) $(k).setAttribute("aria-invalid", bad.includes(k) ? "true" : "false");
+  const note = $("inputNote");
+  if (bad.length) { note.hidden = false; note.textContent = `${bad.map(k => FIELD_LABEL[k]).join(" and ")} must be a number greater than 0. Using the last valid value for now.`; }
+  else note.hidden = true;
+  return out;
 }
 function setInputs(o) {
   const d = Object.assign({}, DEF, o);
   if (d.wastage < 1 && o && "wastage" in o) d.wastage = Math.round(d.wastage * 100);
-  for (const i of ids) $(i).value = d[i];
+  for (const i of ids) {
+    let val = d[i];
+    if (DIM_FIELDS.includes(i) && unit === "in") val = round2(val / 25.4);
+    $(i).value = val;
+  }
   $("plyBoth").checked = d.plyBoth !== false;
   usualTouched = false;
   render();
@@ -179,6 +214,11 @@ function renderSavings(inp, r) {
   ];
   const best = Math.min(...cards.filter(c => safe(c[1])).map(c => c[1].cost.total));
   $("designs").innerHTML = cards.map(([t, d, note]) => `<div class="design ${safe(d) && d.cost.total === best ? "best" : ""}"><span>${t}</span><b>${inr(d.cost.total)}</b><p>${esc(note)}. ${f2(d.tot.cft)} CFT wood.</p><p style="color:${safe(d) ? "var(--ok)" : "var(--bad)"}">${safe(d) ? "Passes the deflection check" : "Fails the deflection check"}</p></div>`).join("");
+  const maxCost = Math.max(...cards.map(c => c[1].cost.total), 1);
+  $("costBars").innerHTML = cards.map(([t, d]) => {
+    const pct = Math.max(6, d.cost.total / maxCost * 100), col = safe(d) ? (d.cost.total === best ? "var(--ok)" : "var(--blue)") : "var(--bad)";
+    return `<div class="bar"><span>${esc(t)}</span><div class="t"><i style="width:${pct}%;background:${col}">${inr(d.cost.total)}</i></div></div>`;
+  }).join("");
   const target = safe(lightest) ? lightest : r;
   const diff = usual.cost.total - target.cost.total, cft = usual.tot.cft - target.tot.cft;
   renderGreen(usual, target, per, safe(usual));
@@ -554,6 +594,7 @@ cuse("downloads").then(dl => {
 // ---------- start ----------
 const ex = calc({ width: 1200, depth: 800, height: 600, load: 2500 });
 draw3d($("heroSvg"), scene(ex.PL, ex.PW, ex.G, ex.runners, true), 35, { ink: "#f6ead8", lt: "56 in", wt: "40 in", ht: "30.6 in" });
+updateUnitUI();
 render();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", draw);
 new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
